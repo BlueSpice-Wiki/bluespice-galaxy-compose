@@ -36,9 +36,17 @@ services:
       GF_SERVER_ROOT_URL: https://${WIKI_HOST}${WIKI_BASE_PATH:-/}_statisticsdashboard/
       GF_SERVER_PROTOCOL: http
       GF_SERVER_DOMAIN: ${WIKI_HOST}
-      WIKI_API_URL: http://wiki-web:9090${WIKI_BASE_PATH:-/}w/rest.php
+      # Origin only, the panels append the REST path of the embedding wiki
+      WIKI_API_URL: http://wiki-web:9090
+      # Grafana requires https here. ${WIKI_HOST} must resolve to the proxy inside this container
+      # (see "extra_hosts" in docker-compose.override.yml for local setups)
+      GF_AUTH_JWT_JWK_SET_URL: https://${WIKI_HOST}${WIKI_BASE_PATH:-/}w/rest.php/.well-known/jwks.json
     secrets:
       - STATISTICS_API_KEY
+    # WIKI_HOST maps to 127.0.0.1 in the host's /etc/hosts, which inside the container is Grafana itself.
+    # Route it to the host (published proxy port) so Grafana can fetch the JWKS
+    extra_hosts:
+      - ${WIKI_HOST}:host-gateway
 
   officefileconverter:
     container_name: ${COMPOSE_PROJECT_NAME:-bluespice}-officefileconverter
