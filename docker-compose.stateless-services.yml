@@ -36,7 +36,10 @@ services:
       GF_SERVER_ROOT_URL: https://${WIKI_HOST}${WIKI_BASE_PATH:-/}_statisticsdashboard/
       GF_SERVER_PROTOCOL: http
       GF_SERVER_DOMAIN: ${WIKI_HOST}
-      WIKI_API_URL: http://wiki-web:9090${WIKI_BASE_PATH:-/}w/rest.php
+      # Origin only, the panels append the REST path of the embedding wiki
+      WIKI_API_URL: http://wiki-web:9090
+      # Grafana requires HTTPS; the wiki serves JWKS at the host root
+      GF_AUTH_JWT_JWK_SET_URL: https://${WIKI_HOST}/.well-known/jwks.json
     secrets:
       - STATISTICS_API_KEY
 
